@@ -5433,8 +5433,8 @@ state.paused = true; ui.lvlScreen.classList.remove('hidden'); ui.perkContainer.i
             for(let i=1; i<=20; i++) {
                 let btn = document.createElement('button'); btn.className = 'grid-button'; btn.innerHTML = `SECTOR ${i}<br><span style="font-size:14px; margin-top:5px;">${BOSSES[i-1].name}</span>`;
                 let sc = sectorColors[i]; if (sc) { btn.style.color = sc; btn.style.borderColor = sc; }
-                if (i <= unlocked) { if (!sc) { btn.style.borderColor = '#00ffcc'; btn.style.color = '#00ffcc'; btn.style.boxShadow = '0 0 15px #00ffcc'; } else { btn.style.boxShadow = `0 0 ${20 + i*2}px ${sc}`; } btn.onclick = () => startMission(i); }
-                else { btn.style.borderColor = '#555'; btn.style.color = '#555'; btn.style.boxShadow = 'none'; btn.style.cursor = 'not-allowed'; btn.innerHTML += '<br><span style="font-size:12px; color:red; margin-top:5px;">[LOCKED]</span>'; } grid.appendChild(btn);
+                if (i <= unlocked) { if (!sc) { btn.style.borderColor = '#00ffcc'; btn.style.color = '#00ffcc'; btn.style.boxShadow = '0 0 15px #00ffcc'; } else { btn.style.boxShadow = `0 0 ${20 + i*2}px ${sc}`; } btn.onclick = () => startMission(i); if (i === unlocked) btn.classList.add('nv-next-sector'); }
+                else { btn.style.borderColor = '#555'; btn.style.color = '#555'; btn.style.boxShadow = 'none'; btn.style.cursor = 'not-allowed'; btn.classList.add('nv-locked'); btn.innerHTML += '<span class="nv-lock-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>LOCKED</span>'; } grid.appendChild(btn);
             }
         }
 
@@ -11901,15 +11901,41 @@ function generateSyncCode() {
                 box-shadow: 0 7px 0 #00745a, 0 12px 20px rgba(0,0,0,0.45) !important; transition: transform .08s, box-shadow .08s !important; animation: nvBreathe 2.4s ease-in-out infinite; }
             #login-btn:active { animation:none !important; transform: translateY(6px) !important; box-shadow: 0 1px 0 #00745a !important; }
 
+            /* ---- sector select: chunky tiles, the next sector bounces, locked ones dim ---- */
+            @keyframes nvHop { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-8px)} 60%{transform:translateY(-8px)} }
+            #mission-select::after { content:''; position:absolute; left:-50%; right:-50%; bottom:-6%; height:40%; z-index:-1; pointer-events:none;
+                background-image: linear-gradient(rgba(0,229,255,0.18) 2px, transparent 2px), linear-gradient(90deg, rgba(0,229,255,0.18) 2px, transparent 2px);
+                background-size: 40px 40px; transform-origin: 50% 100%;
+                -webkit-mask-image: linear-gradient(to bottom, transparent, #000 75%); mask-image: linear-gradient(to bottom, transparent, #000 75%);
+                animation: nvGrid 1.6s linear infinite; will-change: transform; }
+            #mission-select .title-text { font-family: ${D} !important; font-weight:400 !important; letter-spacing:3px !important; font-size: clamp(26px, 8vw, 64px) !important; -webkit-text-stroke:0 !important; text-shadow:none !important; filter:none !important; animation:none !important; }
+            #mission-select .subtitle-text { font-family: ${B} !important; font-weight:800 !important; color:#b7b0d1 !important; }
+            #stage-grid .grid-button { font-family: ${D} !important; font-weight:400 !important; font-size:16px !important; letter-spacing:1px !important;
+                border-width:2px !important; border-style:solid !important; border-radius:18px !important; background:#15102a !important;
+                box-shadow: 0 6px 0 #07050d !important; transition: transform .12s ${POP}, box-shadow .12s !important; animation: nvPop .45s ${POP} backwards; }
+            #stage-grid .grid-button span { font-family: ${B} !important; font-weight:900 !important; letter-spacing:0.5px; }
+            #stage-grid .grid-button:active:not(.nv-locked) { transform: translateY(5px) !important; box-shadow: 0 1px 0 #07050d !important; }
+            #stage-grid .grid-button.nv-next-sector { background:#132a2a !important; animation: nvPop .45s ${POP} backwards, nvHop 1.4s ease-in-out .8s infinite; }
+            #stage-grid .grid-button.nv-locked { border-style:dashed !important; border-color:#3a3450 !important; color:#5d5778 !important; background:#100c1c !important; box-shadow: 0 4px 0 #07050d !important; }
+            #stage-grid .nv-lock-tag { display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-size:11px !important; color:#8a83a6; letter-spacing:1px !important; }
+            #mission-select button[onclick="returnToMenu()"] { font-family: ${D} !important; font-weight:400 !important; border:2px solid #d8d4e8 !important; border-radius:16px !important;
+                background:#1d1830 !important; color:#ffffff !important; box-shadow: 0 5px 0 #07050d !important; transition: transform .1s !important; }
+            #mission-select button[onclick="returnToMenu()"]:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 #07050d !important; }
+            @media (hover:hover) {
+                #stage-grid .grid-button:not(.nv-locked):hover { transform: translateY(-4px) rotate(-1.5deg) !important; animation-play-state: paused; }
+                #stage-grid .grid-button.nv-locked:hover { animation:none; transform: translateX(0); }
+            }
+
             /* low-graphics / perf mode: freeze the moving backdrop; reduced-motion: freeze everything */
-            body.nv-calm .nv-menu-root::before, body.nv-calm .nv-menu-root::after, body.nv-calm #login-screen::after { animation:none !important; }
+            body.nv-calm .nv-menu-root::before, body.nv-calm .nv-menu-root::after, body.nv-calm #login-screen::after, body.nv-calm #mission-select::after { animation:none !important; }
             @media (prefers-reduced-motion: reduce) {
-                .nv-menu-root *, .nv-menu-root::before, .nv-menu-root::after, #login-screen *, #login-screen::after { animation:none !important; transition:none !important; }
+                .nv-menu-root *, .nv-menu-root::before, .nv-menu-root::after, #login-screen *, #login-screen::after, #mission-select *, #mission-select::after { animation:none !important; transition:none !important; }
             }
             `;
             for (let i = 1; i <= 24; i++) css += '.nv-menu-root .nv-modes-row .nv-mode-chip:nth-child(' + i + '){animation-delay:' + (120 + i * 35) + 'ms}';
             for (let i = 1; i <= 16; i++) css += '.nv-menu-root .nv-prog-pill:nth-child(' + i + '){animation-delay:' + (220 + i * 30) + 'ms}';
             css += '.nv-menu-root .nv-dual-card:nth-child(2){animation-delay:90ms}';
+            for (let i = 1; i <= 20; i++) css += '#stage-grid .grid-button:nth-child(' + i + '){animation-delay:' + (i * 30) + 'ms}';
             const funStyleTag = document.createElement('style');
             funStyleTag.id = 'nv-fun-ui';
             funStyleTag.textContent = css;
@@ -11917,6 +11943,8 @@ function generateSyncCode() {
             try { if (typeof appSettings !== 'undefined' && (appSettings.graphics === 'low' || appSettings.perfMode)) document.body.classList.add('nv-calm'); } catch (e) {}
             const loginTitle = document.querySelector('#login-screen .title-text');
             if (loginTitle && loginTitle.textContent.trim() === 'NEON VOID') loginTitle.innerHTML = window.nvWaveText('NEON VOID');
+            const sectorTitle = document.querySelector('#mission-select .title-text');
+            if (sectorTitle && sectorTitle.textContent.trim() === 'SELECT SECTOR') sectorTitle.innerHTML = window.nvWaveText('SELECT SECTOR');
         })();
 
         // Track whether our custom menu is active; restore title/desc when other screens use them
