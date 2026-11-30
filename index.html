@@ -7,6 +7,9 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <meta name="theme-color" content="#ff0055">
     <meta name="description" content="Neon Void — a free neon arcade space shooter. 20 sectors, boss fights, co-op and dozens of modes. Plays in your browser, no download.">
     <meta property="og:type" content="website">
@@ -11770,6 +11773,152 @@ function generateSyncCode() {
         `;
         document.head.appendChild(menuStyleTag);
 
+        // ==================== FUN UI LAYER ====================
+        // Playful arcade restyle of the login screen + main menu: chunky 3D buttons that squish,
+        // a wave-animated two-tone sticker title, a bobbing ship, drifting stars and a retro grid.
+        // Depth comes from solid offset edges/shadows, not glow (keep glow low per player feedback).
+        window.nvWaveText = function(str) {
+            let i = 0;
+            return str.split(' ').map((word, w) =>
+                '<span class="nv-word nv-word-' + w + '">' +
+                word.split('').map(ch => '<span class="nv-wl" style="animation-delay:' + ((i++) * 0.09).toFixed(2) + 's">' + ch + '</span>').join('') +
+                '</span>'
+            ).join(' ');
+        };
+        window.NV_FUN_SHIP = '<svg class="nv-fun-ship" viewBox="0 0 64 80" width="64" height="80" aria-hidden="true">' +
+            '<g class="nv-flame"><path d="M21 59 Q24 77 27 59 Z" fill="#ffb02e"/><path d="M37 59 Q40 77 43 59 Z" fill="#ffb02e"/>' +
+            '<path d="M22.5 59 Q24 69 25.5 59 Z" fill="#fff3c4"/><path d="M38.5 59 Q40 69 41.5 59 Z" fill="#fff3c4"/></g>' +
+            '<polygon points="32,2 58,56 36,46 28,46 6,56" fill="#ff2d75"/>' +
+            '<polygon points="32,14 46,48 32,42 18,48" fill="#c4134f"/>' +
+            '<ellipse cx="24" cy="54" rx="5" ry="6" fill="#00785f"/><ellipse cx="40" cy="54" rx="5" ry="6" fill="#00785f"/>' +
+            '<ellipse cx="24" cy="52.5" rx="2.5" ry="3.2" fill="#1ec9a0"/><ellipse cx="40" cy="52.5" rx="2.5" ry="3.2" fill="#1ec9a0"/>' +
+            '<ellipse cx="32" cy="27" rx="5.5" ry="7" fill="#40ffcc"/><ellipse cx="32" cy="25.5" rx="2.6" ry="3.4" fill="#c8fff0"/>' +
+            '</svg>';
+        (function() {
+            const D = "'Bungee','Arial Black',Impact,sans-serif";
+            const B = "'Nunito','Trebuchet MS',sans-serif";
+            const POP = 'cubic-bezier(.34,1.56,.64,1)';
+            let css = `
+            @keyframes nvWave { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+            @keyframes nvBob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
+            @keyframes nvFlame { from{transform:scaleY(0.7)} to{transform:scaleY(1.15)} }
+            @keyframes nvPop { 0%{opacity:0;transform:translateY(14px) scale(0.85)} 100%{opacity:1;transform:none} }
+            @keyframes nvBreathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.035)} }
+            @keyframes nvWiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg) scale(1.15)} 75%{transform:rotate(10deg) scale(1.15)} }
+            @keyframes nvStripes { from{background-position:0 0} to{background-position:20px 0} }
+            @keyframes nvStarDrift { from{transform:translateY(0)} to{transform:translateY(-220px)} }
+            @keyframes nvGrid { from{transform:perspective(260px) rotateX(64deg) translateY(0)} to{transform:perspective(260px) rotateX(64deg) translateY(40px)} }
+            @keyframes nvCoinSpin { 0%,86%,100%{transform:rotateY(0)} 93%{transform:rotateY(180deg)} }
+
+            /* ---- animated backdrop: drifting stars + scrolling retro grid (dim, no glow) ---- */
+            .nv-menu-root::before { content:''; position:absolute; left:0; right:0; top:0; bottom:-220px; z-index:-1; pointer-events:none;
+                background-image: radial-gradient(2px 2px at 20px 30px, #ffffff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 90px 120px, #ccffee 50%, transparent 51%),
+                                  radial-gradient(2px 2px at 160px 60px, #ffeecc 50%, transparent 51%), radial-gradient(1.5px 1.5px at 230px 170px, #ffffff 50%, transparent 51%),
+                                  radial-gradient(1.5px 1.5px at 60px 190px, #ffccdd 50%, transparent 51%);
+                background-size: 260px 220px; opacity:0.5; animation: nvStarDrift 18s linear infinite; will-change: transform; }
+            .nv-menu-root::after, #login-screen::after { content:''; position:absolute; left:-50%; right:-50%; bottom:-6%; height:48%; z-index:-1; pointer-events:none;
+                background-image: linear-gradient(rgba(255,45,117,0.22) 2px, transparent 2px), linear-gradient(90deg, rgba(255,45,117,0.22) 2px, transparent 2px);
+                background-size: 40px 40px; transform-origin: 50% 100%;
+                -webkit-mask-image: linear-gradient(to bottom, transparent, #000 75%); mask-image: linear-gradient(to bottom, transparent, #000 75%);
+                animation: nvGrid 1.6s linear infinite; will-change: transform; }
+
+            .nv-menu-root { font-family: ${B} !important; }
+
+            /* ---- title: two-tone sticker letters that wave ---- */
+            .nv-menu-root .nv-title-logo, #login-screen .title-text { font-family: ${D} !important; font-weight:400 !important; letter-spacing:3px !important;
+                -webkit-text-stroke:0 !important; text-shadow:none !important; animation:none !important; filter:none !important; color:#ff3d81 !important; }
+            .nv-wl { display:inline-block; animation: nvWave 2.4s ease-in-out infinite; }
+            .nv-word-0 .nv-wl { color:#ff3d81; text-shadow: 3px 3px 0 #00c8ee, 6px 6px 0 #1b0636; }
+            .nv-word-1 .nv-wl { color:#3df5ff; text-shadow: 3px 3px 0 #ff2d75, 6px 6px 0 #1b0636; }
+
+            /* ---- bobbing ship with flickering engines ---- */
+            .nv-menu-root .nv-ship-icon { animation: nvBob 2.6s ease-in-out infinite !important; }
+            .nv-menu-root .nv-ship-triangle { width:auto !important; height:auto !important; border:0 !important; line-height:0; filter: drop-shadow(0 8px 0 rgba(0,0,0,0.35)) !important; }
+            .nv-fun-ship .nv-flame { transform-origin: 32px 59px; animation: nvFlame .14s ease-in-out infinite alternate; }
+
+            /* ---- sector progress: chunky candy-stripe bar ---- */
+            .nv-menu-root .nv-sector-label { font-family: ${D} !important; font-weight:400 !important; color:#ffd34d !important; letter-spacing:3px !important; }
+            .nv-menu-root .nv-progress-bar { height:14px !important; border-radius:999px !important; background:#1a1328 !important; border:2px solid #2d2342 !important; box-shadow: inset 0 2px 0 rgba(0,0,0,0.5) !important; overflow:hidden !important; }
+            .nv-menu-root .nv-progress-fill { border-radius:999px !important; min-width:14px; box-shadow:none !important; background-color:#ff8a00 !important;
+                background-image: linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.28) 75%, transparent 75%, transparent) !important;
+                background-size: 20px 20px !important; animation: nvStripes .8s linear infinite; }
+
+            /* ---- BATTLE: chunky 3D button that squishes ---- */
+            .nv-menu-root .nv-battle-btn { border:3px solid #ffc04d !important; border-radius:22px !important; background: linear-gradient(180deg,#ffa31a 0%,#ff7a00 55%,#f05a00 100%) !important;
+                box-shadow: 0 8px 0 #a33a00, 0 14px 24px rgba(0,0,0,0.45) !important; animation: nvBreathe 2.2s ease-in-out infinite !important; transition: transform .08s, box-shadow .08s !important; }
+            .nv-menu-root .nv-battle-btn:active { animation:none !important; transform: translateY(7px) !important; box-shadow: 0 1px 0 #a33a00, 0 4px 10px rgba(0,0,0,0.4) !important; }
+            .nv-menu-root .nv-battle-text { font-family: ${D} !important; font-weight:400 !important; letter-spacing:6px !important; color:#ffffff !important; text-shadow: 0 3px 0 #a33a00 !important; font-size:30px !important; }
+            .nv-menu-root .nv-battle-sub { font-family: ${B} !important; font-weight:800 !important; color:#ffcf8a !important; letter-spacing:3px !important; margin-top:14px !important; }
+
+            /* ---- mode chips: tinted 3D tiles, each in its own color (--gc) ---- */
+            /* --gc is an "r,g,b" triplet set inline per chip, so use rgb()/rgba() around it */
+            .nv-menu-root .nv-mode-chip { border:2px solid rgb(var(--gc)) !important; border-radius:16px !important; padding:9px 14px !important; filter:none !important;
+                background: linear-gradient(rgba(var(--gc),0.16), rgba(var(--gc),0.16)), #120d22 !important;
+                box-shadow: 0 5px 0 rgba(var(--gc),0.45) !important;
+                transition: transform .12s ${POP}, box-shadow .12s !important; animation: nvPop .5s ${POP} backwards; }
+            .nv-menu-root .nv-mode-chip:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 rgba(var(--gc),0.45) !important; }
+            .nv-menu-root .nv-chip-icon, .nv-menu-root .pp-icon { display:inline-flex; }
+            .nv-menu-root .nv-chip-label { font-family: ${D} !important; font-weight:400 !important; letter-spacing:1px !important; font-size:12px !important; }
+            .nv-menu-root .nv-chip-sub { font-family: ${B} !important; font-weight:700 !important; color:#c9c3dc !important; opacity:0.85; }
+
+            /* ---- progression pills ---- */
+            .nv-menu-root .nv-prog-label { font-family: ${D} !important; font-weight:400 !important; color:#8f86b0 !important; letter-spacing:3px !important; }
+            .nv-menu-root .nv-prog-pill { background:#17122a !important; border:2px solid #2e2546 !important; border-radius:14px !important; box-shadow: 0 4px 0 #0a0714 !important; padding:7px 12px !important;
+                transition: transform .12s ${POP}, box-shadow .12s, border-color .12s !important; animation: nvPop .45s ${POP} backwards; }
+            .nv-menu-root .nv-prog-pill:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #0a0714 !important; }
+            .nv-menu-root .pp-label { font-family: ${B} !important; font-weight:900 !important; letter-spacing:0.5px !important; font-size:12px !important; }
+
+            /* ---- big cards + nav + coin ---- */
+            .nv-menu-root .nv-dual-card { border-width:2px !important; border-radius:18px !important; box-shadow: 0 6px 0 #0a0714 !important; transition: transform .14s ${POP}, box-shadow .14s !important; animation: nvPop .5s ${POP} backwards; }
+            .nv-menu-root .nv-dual-card:active { transform: translateY(5px) !important; box-shadow: 0 1px 0 #0a0714 !important; }
+            .nv-menu-root .nv-ship-sprite { border-radius:16px !important; border:2px solid #3a2550 !important; background:#1a1030 !important; box-shadow: 0 4px 0 #0a0714 !important; }
+            .nv-menu-root .nv-ship-sprite .nv-fun-ship { animation: nvBob 2.6s ease-in-out infinite; }
+            .nv-menu-root .nv-nav-tab { transition: transform .12s ${POP} !important; }
+            .nv-menu-root .nv-nav-tab:active { transform: scale(0.88) !important; }
+            .nv-menu-root .nv-resource svg { animation: nvCoinSpin 5s ease-in-out infinite; }
+
+            /* hover-only effects (no sticky tilt after a tap on touch screens) */
+            @media (hover:hover) {
+                .nv-menu-root .nv-battle-btn:hover { animation:none !important; transform: translateY(-2px) rotate(-1deg) !important; }
+                .nv-menu-root .nv-mode-chip:hover { transform: translateY(-4px) rotate(-2deg) !important; }
+                .nv-menu-root .nv-mode-chip:hover .nv-chip-icon, .nv-menu-root .nv-prog-pill:hover .pp-icon { animation: nvWiggle .5s ease; }
+                .nv-menu-root .nv-prog-pill:hover { transform: translateY(-3px) scale(1.04) !important; border-color:#5b4a86 !important; }
+                .nv-menu-root .nv-dual-card:hover { transform: translateY(-4px) !important; }
+                #login-btn:hover { animation:none !important; transform: translateY(-2px) rotate(-1deg) !important; }
+            }
+
+            /* ---- login screen ---- */
+            #login-screen > div:nth-of-type(1) { color:#8fe9d6 !important; font-family: ${B} !important; font-weight:800 !important; }
+            #login-screen .subtitle-text { font-family: ${B} !important; font-weight:800 !important; color:#b7b0d1 !important; }
+            #login-screen .nv-input { border-radius:16px !important; border:2px solid #2f2a4a !important; background:#120e22 !important; box-shadow: 0 4px 0 #07050d !important;
+                font-family: ${B} !important; font-weight:800 !important; color:#ffffff !important; transition: transform .12s, border-color .12s !important;
+                box-sizing:border-box !important; max-width: calc(100vw - 40px) !important; }
+            #login-screen .nv-input:focus { border-color:#3df5ff !important; transform: translateY(-2px); outline:none; }
+            #login-screen .nv-input::placeholder { color:#7d76a0 !important; }
+            #login-screen .login-form > div:not(#login-error) { color:#8d86ad !important; font-family: ${B} !important; font-weight:700 !important; }
+            #login-btn { font-family: ${D} !important; font-weight:400 !important; border:3px solid #7dffe0 !important; border-radius:18px !important;
+                background: linear-gradient(180deg,#45ffd2,#00c79a) !important; color:#06251d !important;
+                box-shadow: 0 7px 0 #00745a, 0 12px 20px rgba(0,0,0,0.45) !important; transition: transform .08s, box-shadow .08s !important; animation: nvBreathe 2.4s ease-in-out infinite; }
+            #login-btn:active { animation:none !important; transform: translateY(6px) !important; box-shadow: 0 1px 0 #00745a !important; }
+
+            /* low-graphics / perf mode: freeze the moving backdrop; reduced-motion: freeze everything */
+            body.nv-calm .nv-menu-root::before, body.nv-calm .nv-menu-root::after, body.nv-calm #login-screen::after { animation:none !important; }
+            @media (prefers-reduced-motion: reduce) {
+                .nv-menu-root *, .nv-menu-root::before, .nv-menu-root::after, #login-screen *, #login-screen::after { animation:none !important; transition:none !important; }
+            }
+            `;
+            for (let i = 1; i <= 24; i++) css += '.nv-menu-root .nv-modes-row .nv-mode-chip:nth-child(' + i + '){animation-delay:' + (120 + i * 35) + 'ms}';
+            for (let i = 1; i <= 16; i++) css += '.nv-menu-root .nv-prog-pill:nth-child(' + i + '){animation-delay:' + (220 + i * 30) + 'ms}';
+            css += '.nv-menu-root .nv-dual-card:nth-child(2){animation-delay:90ms}';
+            const funStyleTag = document.createElement('style');
+            funStyleTag.id = 'nv-fun-ui';
+            funStyleTag.textContent = css;
+            document.head.appendChild(funStyleTag);
+            try { if (typeof appSettings !== 'undefined' && (appSettings.graphics === 'low' || appSettings.perfMode)) document.body.classList.add('nv-calm'); } catch (e) {}
+            const loginTitle = document.querySelector('#login-screen .title-text');
+            if (loginTitle && loginTitle.textContent.trim() === 'NEON VOID') loginTitle.innerHTML = window.nvWaveText('NEON VOID');
+        })();
+
         // Track whether our custom menu is active; restore title/desc when other screens use them
         let _nvMenuActive = false;
         // When overlay gets hidden (entering game/sub-screen), deactivate menu flag
@@ -11997,12 +12146,12 @@ function generateSyncCode() {
 
                     <!-- NEON VOID TITLE -->
                     <div class="nv-title-section">
-                        <div class="nv-title-logo">NEON VOID</div>
+                        <div class="nv-title-logo">${window.nvWaveText ? window.nvWaveText('NEON VOID') : 'NEON VOID'}</div>
                     </div>
 
                     <!-- SHIP ICON -->
                     <div class="nv-ship-icon">
-                        <div class="nv-ship-triangle"></div>
+                        <div class="nv-ship-triangle">${window.NV_FUN_SHIP || ''}</div>
                     </div>
 
                     <!-- SECTOR PROGRESS -->
@@ -12167,7 +12316,7 @@ function generateSyncCode() {
 
                     <!-- SHIP PREVIEW CARD -->
                     <div class="nv-ship-preview">
-                        <div class="nv-ship-sprite"><div class="ship-shape"></div></div>
+                        <div class="nv-ship-sprite">${window.NV_FUN_SHIP ? window.NV_FUN_SHIP.replace('width="64" height="80"', 'width="34" height="42"') : '<div class="ship-shape"></div>'}</div>
                         <div class="nv-ship-info">
                             <div class="nv-ship-name">${currentUsername || 'PILOT'}</div>
                             <div class="nv-ship-rank-label">${unlocked >= 15 ? 'VOID WALKER' : unlocked >= 10 ? 'ELITE' : unlocked >= 5 ? 'VETERAN' : 'ROOKIE'}</div>
