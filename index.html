@@ -80,7 +80,7 @@
         
         .skin-card { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 12px 8px; border: 2px solid #fff; background: rgba(0,0,0,0.8); gap: 6px; width: auto; min-width:0; transition: all 0.2s; border-radius:6px; }
         .skin-card button { min-width: 80px; padding: 6px 10px; font-size: 13px; }
-        .shop-tab-bar { display:flex; gap:0; width:100%; max-width:1000px; margin:0 auto 10px; padding:0; overflow-x:auto; -webkit-overflow-scrolling:touch; background:none; border:none; border-bottom:2px solid rgba(255,204,0,0.4); }
+        .shop-tab-bar { display:flex; flex-shrink:0; gap:0; width:100%; max-width:1000px; margin:0 auto 10px; padding:0 0 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; background:none; border:none; border-bottom:2px solid rgba(255,204,0,0.4); }
         .shop-tab { flex:none!important; min-width:0!important; padding:14px 12px!important; text-align:center; font-family:'Courier New',monospace; font-size:14px!important; font-weight:bold!important; letter-spacing:1px; color:#ffcc00!important; background:none!important; border:none!important; border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
         .shop-tab.active { color:#ffcc00!important; border-bottom-color:#ffcc00!important; background:rgba(255,204,0,0.1)!important; }
         .shop-tab:hover { background:rgba(255,204,0,0.05)!important; }
@@ -11828,8 +11828,8 @@ function generateSyncCode() {
             .nv-menu-root .nv-title-logo, #login-screen .title-text { font-family: ${D} !important; font-weight:400 !important; letter-spacing:3px !important;
                 -webkit-text-stroke:0 !important; text-shadow:none !important; animation:none !important; filter:none !important; color:#ff3d81 !important; }
             .nv-wl { display:inline-block; animation: nvWave 2.4s ease-in-out infinite; }
-            .nv-word-0 .nv-wl { color:#ff3d81; text-shadow: 3px 3px 0 #00c8ee, 6px 6px 0 #1b0636; }
-            .nv-word-1 .nv-wl { color:#3df5ff; text-shadow: 3px 3px 0 #ff2d75, 6px 6px 0 #1b0636; }
+            .nv-word:nth-child(odd) .nv-wl { color:#ff3d81; text-shadow: 3px 3px 0 #00c8ee, 6px 6px 0 #1b0636; }
+            .nv-word:nth-child(even) .nv-wl { color:#3df5ff; text-shadow: 3px 3px 0 #ff2d75, 6px 6px 0 #1b0636; }
 
             /* ---- bobbing ship with flickering engines ---- */
             .nv-menu-root .nv-ship-icon { animation: nvBob 2.6s ease-in-out infinite !important; }
@@ -11926,25 +11926,163 @@ function generateSyncCode() {
                 #stage-grid .grid-button.nv-locked:hover { animation:none; transform: translateX(0); }
             }
 
+            /* =========== GLOBAL THEME: every other screen + popup (shop, settings, pause, level-up,
+               leaderboard, lobbies, battle pass, mastery, VIP, gems, stats...) =========== */
+            .overlay-screen:not(#cutscene-screen):not(#draw-screen), [id$="-overlay"] { font-family: ${B} !important; }
+
+            /* screen titles: two-tone sticker (static ones also get the wave via nvWaveText) */
+            .overlay-screen .title-text { font-family: ${D} !important; font-weight:400 !important; letter-spacing:2px !important; color:#ff3d81 !important;
+                -webkit-text-stroke:0 !important; text-shadow: 3px 3px 0 #00c8ee, 6px 6px 0 #1b0636 !important; animation:none !important; filter:none !important;
+                font-size: clamp(30px, 8vw, 68px) !important; line-height:1.15 !important; }
+            .overlay-screen .title-text:has(.nv-wl) { text-shadow:none !important; }
+            .overlay-screen .subtitle-text { font-family: ${B} !important; font-weight:800 !important; color:#c9c3dc !important; }
+            [id$="-overlay"] h1, [id$="-overlay"] h2 { font-family: ${D} !important; font-weight:400 !important; letter-spacing:2px !important; text-shadow: 0 4px 0 #1b0636 !important; }
+            [id$="-overlay"] h3 { font-family: ${D} !important; font-weight:400 !important; letter-spacing:1px !important; }
+            /* full-screen popups: bigger heading, content in a readable centered column, grid backdrop */
+            [id$="-overlay"][style*="inset: 0"] h2 { font-size: clamp(26px, 5vw, 42px) !important; margin: 6px auto 16px !important; }
+            [id$="-overlay"][style*="inset: 0"] > * { max-width: 900px; margin-left:auto !important; margin-right:auto !important; }
+            [id$="-overlay"][style*="inset: 0"]::after { content:''; position:fixed; left:-50%; right:-50%; bottom:0; height:40%; z-index:-1; pointer-events:none;
+                background-image: linear-gradient(rgba(61,245,255,0.18) 2px, transparent 2px), linear-gradient(90deg, rgba(61,245,255,0.18) 2px, transparent 2px);
+                background-size: 40px 40px; transform: perspective(260px) rotateX(64deg); transform-origin: 50% 100%;
+                -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%); mask-image: linear-gradient(to bottom, transparent, #000 60%); }
+
+            /* buttons: chunky 3D, keep each button's own color, squish on press, no glow */
+            .overlay-screen button:not(.nv-menu-root button), [id$="-overlay"] button {
+                font-family: ${D} !important; font-weight:400 !important; letter-spacing:1px !important; border-radius:14px !important; border-width:2px !important;
+                background-color:#15102a; box-shadow: 0 5px 0 rgba(0,0,0,0.6) !important; text-shadow:none !important;
+                transition: transform .12s ${POP}, box-shadow .12s, background-color .12s !important; }
+            .overlay-screen button:not(.nv-menu-root button):hover, [id$="-overlay"] button:hover { background-color:#221a3d; color:#ff6b9d; animation:none !important; }
+            .overlay-screen button:not(.nv-menu-root button):active, [id$="-overlay"] button:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
+            .overlay-screen button:disabled, [id$="-overlay"] button:disabled { opacity:0.5; transform:none !important; }
+            @media (hover:hover) {
+                .overlay-screen button:not(.nv-menu-root button):not(:disabled):hover, [id$="-overlay"] button:not(:disabled):hover { transform: translateY(-3px) !important; }
+            }
+
+            /* cards: skins/upgrades/forge/wisps in the Hangar + bordered boxes inside popups */
+            .overlay-screen .skin-card { border-width:2px !important; border-radius:16px !important; background:#15102a !important; box-shadow: 0 5px 0 rgba(0,0,0,0.6) !important;
+                transition: transform .14s ${POP} !important; animation: nvPop .4s ${POP} backwards; }
+            .overlay-screen .skin-card .skin-preview { border-radius:10px; }
+            [id$="-overlay"] div[style*="border:1px solid"], [id$="-overlay"] div[style*="border: 1px solid"] { border-width:2px !important; border-radius:14px !important; box-shadow: 0 4px 0 rgba(0,0,0,0.55) !important; }
+            [id$="-overlay"] table { border-collapse:separate !important; border-spacing:0 6px !important; }
+            [id$="-overlay"] th { font-family: ${D} !important; font-weight:400 !important; color:#8f86b0 !important; letter-spacing:1px; padding:6px !important; }
+            [id$="-overlay"] td { background:#15102a; }
+            [id$="-overlay"] td:first-child { border-radius:12px 0 0 12px; }
+            [id$="-overlay"] td:last-child { border-radius:0 12px 12px 0; }
+            @media (hover:hover) { .overlay-screen .skin-card:hover { transform: translateY(-4px) rotate(-1deg) !important; } }
+
+            /* Hangar tabs: chunky pills, active one fills gold */
+            #shop-screen .shop-tab { font-family: ${D} !important; font-weight:400 !important; font-size:13px !important; border-radius:14px !important; border:2px solid #3a2f12 !important;
+                background:#1a1426 !important; box-shadow: 0 4px 0 rgba(0,0,0,0.6) !important; margin:0 3px !important; transition: transform .12s ${POP} !important; }
+            #shop-screen .shop-tab.active { background:#ffcc00 !important; color:#2a1600 !important; border-color:#ffe066 !important; box-shadow: 0 4px 0 #a37a00 !important; }
+            #shop-screen .shop-tab:active { transform: translateY(3px) !important; }
+            #shop-coin-display { font-family: ${D} !important; font-weight:400 !important; font-size:18px !important; color:#ffd34d !important; background:#2a2000; border:2px solid #ffcc00;
+                border-radius:999px; padding:6px 18px; box-shadow: 0 4px 0 #8a6a00; display:inline-block; }
+
+            /* section headings inside screens (e.g. ILLEGAL UPGRADES, COSMETICS): keep their color, drop glow/underline */
+            .overlay-screen h2, .overlay-screen h3 { font-family: ${D} !important; font-weight:400 !important; text-decoration:none !important; letter-spacing:2px !important;
+                text-shadow: 0 3px 0 #1b0636 !important; -webkit-text-stroke:0 !important; }
+
+            /* inputs, sliders, dropdowns */
+            .overlay-screen .nv-input, [id$="-overlay"] input[type="text"], [id$="-overlay"] input[type="number"] { border-radius:16px !important; border:2px solid #2f2a4a !important; background:#120e22 !important;
+                box-shadow: 0 4px 0 #07050d !important; font-family: ${B} !important; font-weight:800 !important; color:#ffffff !important; box-sizing:border-box !important; max-width: calc(100vw - 40px) !important; }
+            .overlay-screen .nv-input:focus, [id$="-overlay"] input:focus { border-color:#3df5ff !important; outline:none; }
+            .overlay-screen input[type="range"], [id$="-overlay"] input[type="range"] { accent-color:#ff3d81; }
+            .overlay-screen input[type="checkbox"], [id$="-overlay"] input[type="checkbox"] { accent-color:#3df5ff; transform: scale(1.25); }
+            .overlay-screen select, [id$="-overlay"] select { border-radius:12px !important; border:2px solid #2f2a4a !important; background:#15102a !important; color:#ffffff !important;
+                font-family: ${B} !important; font-weight:800 !important; padding:6px 10px !important; box-shadow: 0 3px 0 #07050d !important; }
+
+            /* retro-grid backdrop on full screens (menu/login/sector already have their own) */
+            .overlay-screen:not(#main-overlay):not(#login-screen):not(#mission-select):not(#cutscene-screen):not(#draw-screen)::after {
+                content:''; position:absolute; left:-50%; right:-50%; bottom:0; height:45%; z-index:-1; pointer-events:none;
+                background-image: linear-gradient(rgba(255,45,117,0.24) 2px, transparent 2px), linear-gradient(90deg, rgba(255,45,117,0.24) 2px, transparent 2px);
+                background-size: 40px 40px; transform-origin: 50% 100%;
+                -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%); mask-image: linear-gradient(to bottom, transparent, #000 60%);
+                animation: nvGrid 1.6s linear infinite; will-change: transform; }
+
+            /* =========== CENTERED MODALS (e.g. Bounty Board): built with translate(-50%,-50%), no -overlay id.
+               Note: the browser serializes inline cssText with spaces, so match "translate(-50%, -50%)". =========== */
+            body > div[style*="translate(-50%, -50%)"][style*="z-index: 99999"] { font-family: ${B} !important; border-width:2px !important; border-radius:22px !important;
+                box-shadow: 0 8px 0 rgba(0,0,0,0.6), 0 20px 40px rgba(0,0,0,0.5) !important; animation: nvPop .35s ${POP} backwards; }
+            body > div[style*="translate(-50%, -50%)"][style*="z-index: 99999"] div[style*="border"] { border-radius:14px !important; }
+            body > div[style*="translate(-50%, -50%)"][style*="z-index: 99999"] > div:first-child { font-family: ${D} !important; font-weight:400 !important; letter-spacing:2px !important; text-shadow: 0 3px 0 #1b0636 !important; }
+            body > div[style*="translate(-50%, -50%)"][style*="z-index: 99999"] button { font-family: ${D} !important; font-weight:400 !important; letter-spacing:1px !important; border-radius:14px !important;
+                border-width:2px !important; box-shadow: 0 5px 0 rgba(0,0,0,0.6) !important; transition: transform .12s ${POP}, box-shadow .12s !important; }
+            body > div[style*="translate(-50%, -50%)"][style*="z-index: 99999"] button:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
+
+            /* =========== STORY CUTSCENE dialog box =========== */
+            #cutscene-screen > div:nth-of-type(1) { border-radius:22px !important; border-width:3px !important; background:#120e22 !important;
+                box-shadow: 0 8px 0 rgba(0,0,0,0.6) !important; animation: nvPop .35s ${POP} backwards; }
+            #cutscene-portrait-canvas { border-radius:14px !important; border-width:3px !important; }
+            #cutscene-name { font-family: ${D} !important; font-weight:400 !important; text-shadow: 0 3px 0 #1b0636 !important; }
+            #cutscene-text { font-family: ${B} !important; font-weight:800 !important; }
+            #cutscene-screen > div:nth-of-type(1) > div > div:last-child { font-family: ${B} !important; font-weight:800 !important; color:#8d86ad !important; }
+
+            /* =========== GAME OVER / VICTORY: first button (retry/next) is the filled primary action =========== */
+            #main-overlay #menu-btns > button:first-of-type { background:#ff2d75 !important; color:#ffffff !important; border-color:#ff8fb3 !important; box-shadow: 0 6px 0 #a3123f !important; }
+            #main-overlay #menu-btns > button:first-of-type:active { box-shadow: 0 1px 0 #a3123f !important; }
+
+            /* =========== LEVEL-UP perk cards =========== */
+            #perk-container button { animation: nvPop .45s ${POP} backwards !important; }
+            #perk-container button:nth-child(2) { animation-delay: 90ms !important; }
+            #perk-container button:nth-child(3) { animation-delay: 180ms !important; }
+            #perk-container button:nth-child(4) { animation-delay: 270ms !important; }
+            #perk-container .perk-desc { font-family: ${B} !important; font-weight:800 !important; text-transform:none !important; letter-spacing:0 !important; color:#e8e3f5 !important; font-size:14px !important; }
+
+            /* =========== WEAPON SELECT (shown before a run) =========== */
+            #weapon-select { font-family: ${B} !important; }
+            #weapon-select > div:first-child { font-family: ${D} !important; font-weight:400 !important; color:#3df5ff !important; letter-spacing:3px !important;
+                text-shadow: 3px 3px 0 #ff2d75, 6px 6px 0 #1b0636 !important; font-size: clamp(28px, 7vw, 52px) !important; }
+            #weapon-select > div:nth-child(2) { font-family: ${B} !important; font-weight:800 !important; color:#c9c3dc !important; }
+            #weapon-select .weapon-card { border:2px solid #2e2546 !important; border-radius:18px !important; background:#15102a !important; box-shadow: 0 6px 0 rgba(0,0,0,0.6) !important;
+                transition: transform .14s ${POP}, border-color .14s, box-shadow .14s !important; animation: nvPop .4s ${POP} backwards; }
+            #weapon-select .weapon-card:hover { border-color:#5b4a86 !important; box-shadow: 0 6px 0 rgba(0,0,0,0.6) !important; }
+            #weapon-select .weapon-card:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
+            #weapon-select .wep-name { font-family: ${D} !important; font-weight:400 !important; letter-spacing:2px !important; }
+            #weapon-select .wep-desc { font-family: ${B} !important; font-weight:700 !important; color:#b7b0d1 !important; }
+            #weapon-select .wep-stats { font-family: ${B} !important; font-weight:800 !important; color:#7d76a0 !important; }
+            @media (hover:hover) { #weapon-select .weapon-card:hover { transform: translateY(-5px) rotate(-1deg) !important; box-shadow: 0 10px 0 rgba(0,0,0,0.6) !important; } }
+
+            /* =========== IN-GAME HUD: crisp sticker text instead of glow, chunky rounded bars =========== */
+            #ui-layer { text-shadow: 0 2px 0 #1b0636 !important; }
+            #ui-layer h1 { font-family: ${D} !important; font-style:normal !important; font-weight:400 !important; letter-spacing:2px !important; font-size:26px !important;
+                color:#ff3d81 !important; text-shadow: 2px 2px 0 #00c8ee, 4px 4px 0 #1b0636 !important; }
+            #ui-layer .hud-text, #combo-display, #coin-display, #kill-display, #status-display { font-family: ${D} !important; font-weight:400 !important; letter-spacing:1px !important;
+                text-shadow: 0 2px 0 #1b0636 !important; }
+            #aim-mode-display, #dash-display { font-family: ${B} !important; font-weight:900 !important; text-shadow: 0 2px 0 #1b0636 !important; }
+            #ui-layer .bar-container { border-radius:999px !important; border:2px solid #2d2342 !important; background:#1a1328 !important; overflow:hidden !important; box-shadow: 0 3px 0 rgba(0,0,0,0.5) !important; }
+            #hp-bar, #shield-bar { box-shadow:none !important; border-radius:999px !important; }
+            #boss-hp-bg { border-radius:999px !important; border-width:3px !important; overflow:hidden !important; box-shadow: 0 4px 0 rgba(0,0,0,0.5) !important; }
+            #boss-hp-bar { box-shadow:none !important; background-image: linear-gradient(45deg, rgba(255,255,255,0.22) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.22) 75%, transparent 75%, transparent) !important;
+                background-size: 24px 24px !important; animation: nvStripes .8s linear infinite; }
+            .player-tag { font-family: ${B} !important; font-weight:900 !important; text-shadow: 0 2px 0 #1b0636 !important; background:#120e22; padding:4px 12px; border-radius:999px; border:2px solid #2d2342; }
+
             /* low-graphics / perf mode: freeze the moving backdrop; reduced-motion: freeze everything */
-            body.nv-calm .nv-menu-root::before, body.nv-calm .nv-menu-root::after, body.nv-calm #login-screen::after, body.nv-calm #mission-select::after { animation:none !important; }
+            body.nv-calm .nv-menu-root::before, body.nv-calm .nv-menu-root::after, body.nv-calm #login-screen::after, body.nv-calm #mission-select::after, body.nv-calm .overlay-screen::after { animation:none !important; }
             @media (prefers-reduced-motion: reduce) {
-                .nv-menu-root *, .nv-menu-root::before, .nv-menu-root::after, #login-screen *, #login-screen::after, #mission-select *, #mission-select::after { animation:none !important; transition:none !important; }
+                .nv-menu-root *, .nv-menu-root::before, .nv-menu-root::after, #login-screen *, #login-screen::after, #mission-select *, #mission-select::after,
+                .overlay-screen *, .overlay-screen::after, [id$="-overlay"] * { animation:none !important; transition:none !important; }
             }
             `;
             for (let i = 1; i <= 24; i++) css += '.nv-menu-root .nv-modes-row .nv-mode-chip:nth-child(' + i + '){animation-delay:' + (120 + i * 35) + 'ms}';
             for (let i = 1; i <= 16; i++) css += '.nv-menu-root .nv-prog-pill:nth-child(' + i + '){animation-delay:' + (220 + i * 30) + 'ms}';
             css += '.nv-menu-root .nv-dual-card:nth-child(2){animation-delay:90ms}';
             for (let i = 1; i <= 20; i++) css += '#stage-grid .grid-button:nth-child(' + i + '){animation-delay:' + (i * 30) + 'ms}';
+            for (let i = 1; i <= 14; i++) css += '#weapon-select .weapon-card:nth-child(' + i + '){animation-delay:' + (i * 40) + 'ms}';
             const funStyleTag = document.createElement('style');
             funStyleTag.id = 'nv-fun-ui';
             funStyleTag.textContent = css;
             document.head.appendChild(funStyleTag);
             try { if (typeof appSettings !== 'undefined' && (appSettings.graphics === 'low' || appSettings.perfMode)) document.body.classList.add('nv-calm'); } catch (e) {}
-            const loginTitle = document.querySelector('#login-screen .title-text');
-            if (loginTitle && loginTitle.textContent.trim() === 'NEON VOID') loginTitle.innerHTML = window.nvWaveText('NEON VOID');
-            const sectorTitle = document.querySelector('#mission-select .title-text');
-            if (sectorTitle && sectorTitle.textContent.trim() === 'SELECT SECTOR') sectorTitle.innerHTML = window.nvWaveText('SELECT SECTOR');
+            // Wave-wrap plain-text screen titles; skip ones already wrapped or holding other markup
+            const waveTitle = el => {
+                if (!el || el.querySelector('.nv-wl') || el.children.length) return;
+                const t = (el.textContent || '').trim();
+                if (t && t.length <= 24) el.innerHTML = window.nvWaveText(t);
+            };
+            document.querySelectorAll('.overlay-screen .title-text').forEach(waveTitle);
+            // #main-title is rewritten by the game (GAME OVER, VICTORY...): re-wrap after each change
+            const mainTitleEl = document.getElementById('main-title');
+            if (mainTitleEl) new MutationObserver(() => waveTitle(mainTitleEl)).observe(mainTitleEl, { childList: true, characterData: true, subtree: true });
         })();
 
         // Track whether our custom menu is active; restore title/desc when other screens use them
