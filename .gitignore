@@ -3,3 +3,5 @@
 cloud-save-worker/.wrangler/
 node_modules/
 .DS_Store
+# Generated single-file build (rebuild from index.html; not source)
+standalone/
